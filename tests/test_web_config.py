@@ -27,3 +27,52 @@ def test_non_loopback_bind_requires_api_key():
         validate_web_bind("0.0.0.0", api_key=None)
 
     validate_web_bind("0.0.0.0", api_key="configured")
+
+
+def test_serve_web_validates_before_starting_runner():
+    from chatsync.web import WebConfigurationError, serve_web
+
+    called = False
+
+    def runner(*args, **kwargs):
+        nonlocal called
+        called = True
+
+    with pytest.raises(WebConfigurationError):
+        serve_web(
+            service=object(),
+            host="0.0.0.0",
+            port=8765,
+            api_key=None,
+            runner=runner,
+        )
+
+    assert called is False
+
+
+def test_serve_web_passes_application_to_runner():
+    from chatsync.web import serve_web
+
+    class Service:
+        def list_endpoints(self):
+            return []
+
+        def history(self):
+            return []
+
+    captured = {}
+
+    def runner(app, *, host, port):
+        captured.update(app=app, host=host, port=port)
+
+    serve_web(
+        service=Service(),
+        host="127.0.0.1",
+        port=9876,
+        api_key=None,
+        runner=runner,
+    )
+
+    assert captured["app"].title == "ChatSync"
+    assert captured["host"] == "127.0.0.1"
+    assert captured["port"] == 9876

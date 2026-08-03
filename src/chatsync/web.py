@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from html import escape
 from ipaddress import ip_address
-from typing import Mapping, Sequence
+from typing import Any, Mapping, Sequence
 
 
 class WebConfigurationError(ValueError):
@@ -128,9 +129,29 @@ def render_dashboard(
 </html>"""
 
 
+def serve_web(
+    *,
+    service: object,
+    host: str,
+    port: int,
+    api_key: str | None,
+    runner: Callable[..., Any] | None = None,
+) -> None:
+    """Validate configuration and run the injected ChatSync application."""
+
+    validate_web_bind(host, api_key=api_key)
+    from chatsync.api import create_app
+
+    app = create_app(service=service, api_key=api_key)
+    if runner is None:
+        from uvicorn import run as runner
+    runner(app, host=host, port=port)
+
+
 __all__ = [
     "WebConfigurationError",
     "is_loopback_host",
     "render_dashboard",
+    "serve_web",
     "validate_web_bind",
 ]
