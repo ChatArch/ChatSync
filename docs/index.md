@@ -1,76 +1,65 @@
 # ChatSync 文档
 
-ChatSync 是 ChatArch 系列 Python 包。这个文档站提供长期维护的使用说明、CLI 树、能力地图和 Python 接口入口。生成模板后，请把占位说明替换为当前包已经实现、探索过或计划中的真实内容。
+ChatSync 把本地目录同步变成一个可审阅、可验证、可追溯的周期：先注册 endpoint，再生成确定性 plan，执行原子 run，最后独立 verify。SQLite 保存全部生命周期状态，CLI、Python、HTTP 和 Web 共用同一个 service。
 
-站点入口：<https://arch.gh.wzhecnu.cn/ChatSync/>
-
-## 按场景选择文档
-
-| 场景 | 文档 |
-| --- | --- |
-| 第一次安装、运行命令行、确认包可用 | [CLI 树](cli-tree.md) |
-| 校对当前包有哪些一等能力和边界 | [能力地图](capability-map.md) |
-| 从 Python 代码调用包能力 | [Python 接口树](interface-tree.md) |
-| 理解计划中的完整同步周期与安全边界 | [同步周期](lifecycle.md) |
-| 评审计划中的 HTTP API 和 Web 入口 | [HTTP API 与 Web](web-api.md) |
-
-## 文档栏目组织
-
-当前模板只保留长期有用的文档入口，不生成计划类占位页：
-
-- **CLI 树**：最直观的命令展示入口，包含真实命令树、状态和更新清单。
-- **能力地图**：当前一等能力、边界和不负责的范围。
-- **接口树**：命令行背后的可 import Python 接口。
-- **同步周期**：endpoint、plan、run、verify 和 history 的完整状态模型。
-- **HTTP API 与 Web**：loopback-first 的 API 与只读 dashboard 契约。
-
-## 核心入口
+## 选择入口
 
 <div class="grid cards" markdown>
 
-- **CLI 树**
+- :material-rocket-launch: **第一次同步**
 
-    从命令行入口开始，记录已实现命令、命令状态和交互约定。
+    从两个空目录开始，注册 endpoint、执行 run 并验证结果。
+
+    [打开快速开始](quickstart.md)
+
+- :material-console: **命令行自动化**
+
+    查看真实命令树、`--json` 和删除确认边界。
 
     [查看 CLI 树](cli-tree.md)
 
-- **能力地图**
+- :material-sync: **理解完整周期**
 
-    用于 review 当前包的能力边界，避免把规划写成已实现功能。
-
-    [查看能力地图](capability-map.md)
-
-- **Python 接口树**
-
-    保持命令行是薄入口，实质能力放在可 import 的 Python 接口中。
-
-    [查看接口树](interface-tree.md)
-
-- **同步周期**
-
-    在实现前先评审确定性计划、原子写入、显式删除和独立验证边界。
+    了解 manifest、plan、run、verify、history 和状态转换。
 
     [查看同步周期](lifecycle.md)
 
-- **HTTP API 与 Web**
+- :material-language-python: **嵌入 Python**
 
-    了解结构化 API、只读 dashboard、loopback 默认值和 token 边界。
+    直接调用 `ChatSyncService` 和 typed result，不通过 shell。
 
-    [查看 Web/API 契约](web-api.md)
+    [查看 Python 接口树](interface-tree.md)
+
+- :material-web: **HTTP 与 Web**
+
+    使用结构化 `/api/v1` 和只读 lifecycle dashboard。
+
+    [查看 HTTP API 与 Web](web-api.md)
+
+- :material-shield-check: **校对边界**
+
+    快速确认已验证能力、安全默认值和明确不负责的范围。
+
+    [查看能力地图](capability-map.md)
 
 </div>
 
-## 文档状态约定
+## 当前状态
 
-- **已实现**：代码、测试或 CLI 路径已经存在。
-- **已验证**：已经通过本地 smoke、CI 或真实服务实践验证。
-- **未实现**：只写边界和计划，不写成可执行教程；实现并验证后再升级为操作文档。
+| 表面 | 状态 | 入口 |
+| --- | --- | --- |
+| Python service | 已实现 | `ChatSyncService` |
+| CLI | 已实现 | `endpoint`、`sync`、`web` |
+| HTTP API | 已实现 | `/health`、`/api/v1/*` |
+| Web dashboard | 已实现 | `http://127.0.0.1:8765/` |
+| 双语文档 | 已实现 | 中文根路径、英文 `/en/` |
 
-## 本地预览
+## 核心安全值
 
-```bash
-python -m pip install -e ".[docs]"
-mkdocs serve
-```
+- endpoint 必须显式注册且不能重叠。
+- symlink 和路径逃逸直接失败。
+- delete 默认关闭，CLI 需要 `--delete --yes`。
+- write/update 使用临时文件、fsync、最终目标复核和原子替换。
+- Web 默认 loopback；非回环必须配置敏感 API key。
 
-英文首页见站点语言入口：<https://arch.gh.wzhecnu.cn/ChatSync/en/>。缺少英文翻译的专题页会按 i18n fallback 回退到中文页面。
+英文入口：<https://arch.gh.wzhecnu.cn/ChatSync/en/>。

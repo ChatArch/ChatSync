@@ -1,46 +1,46 @@
-# CLI 能力地图
-
-这篇文档是 `ChatSync` CLI 的简明能力地图，用来校对哪些命令已经是一等入口、哪些仍然只是边界或规划。生成后请按真实命令树更新；不要把未实现命令写成已可用操作。
-
-可导入 Python 函数映射见 [接口树](interface-tree.md)。当前包能力边界见 [能力地图](capability-map.md)。
+# CLI 树
 
 ## 顶层命令
 
 ```text
-chatsync                  # ChatSync 命令行入口
-├── --help                     # 显示 CLI 帮助和已注册命令
-└── --version                  # 输出当前包版本
+chatsync                                      # 本地目录同步入口
+├── --home PATH                               # 覆盖状态目录
+├── --version                                 # 输出包版本
+├── endpoint                                  # 管理显式目录根
+├── sync                                      # 计划、执行、验证、历史
+└── web                                       # HTTP API 与只读 dashboard
 ```
 
-## 基础入口
+## Endpoint
 
 ```text
-chatsync --help           # 验证命令已安装，并查看当前命令树
-chatsync --version        # 验证当前安装版本
+chatsync endpoint
+├── add NAME PATH [--json]                    # 注册存在的非 symlink 目录
+├── list [--json]                             # 按名称列出 endpoint
+├── show NAME [--json]                        # 读取一个 endpoint
+└── remove NAME [--json]                      # 只删元数据，不删文件
 ```
 
-`--help` 和 `--version` 是模板默认可验证入口。新增业务命令后，应像 ChatTea 的 CLI 树一样，把命令组单独展开，并给每个命令写一行注释。
-
-## 业务命令槽位
+## Sync
 
 ```text
-chatsync <group>          # 按当前包真实能力命名的命令组
-├── <command>                  # 说明这个命令做什么
-└── <command>                  # 说明状态、边界或 checkpoint
+chatsync sync
+├── plan SOURCE TARGET [--delete] [--json]    # 扫描并保存确定性 plan
+├── run SOURCE TARGET [--delete --yes] [--json] # 计划并原子执行
+├── verify RUN_ID [--json]                    # 重新扫描目标并验证
+└── history [--json]                          # 读取持久 run 历史
 ```
 
-这里是占位槽位，不是未来能力承诺。只有当命令、Python 函数和测试都存在时，才把它写成已实现入口。
+`--delete` 默认关闭。执行删除时必须同时提供 `--yes`，否则 CLI 在调用 Python service 前退出。
 
-## 状态约定
+## Web
 
-| 状态 | 含义 |
-| --- | --- |
-| 已实现 | 命令、函数和测试已经存在 |
-| 已验证 | 已通过 CI、本地 smoke 或真实服务实践 |
-| 规划 / checkpoint | 只保留边界说明；实现前不要写操作教程 |
+```text
+chatsync web serve [--host HOST] [--port PORT]
+```
 
-## 实现合约
+默认 `127.0.0.1:8765`。非回环 host 没有 `CHATSYNC_API_KEY` 时拒绝启动。密钥只从 ChatEnv/process env 读取，不接受 URL 参数。
 
-- 每个已实现命令都要能追到 Python 函数、类或 service 层。
-- 如果命令会写远端状态，文档必须说明凭据、权限、dry-run/checkpoint 或确认边界。
-- 新增命令时，同步更新 README、接口树、能力地图、测试和相关 Flow 页面。
+## 接口合约
+
+每条业务命令都映射到 `ChatSyncService` 方法；Click 回调只解析参数、执行删除门禁并格式化输出。自动化调用优先使用 `--json`。

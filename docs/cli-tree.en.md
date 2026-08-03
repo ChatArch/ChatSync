@@ -1,46 +1,46 @@
-# CLI Capability Map
-
-This page is the compact capability map for the `ChatSync` CLI. Use it to review which commands are first-class entries and which are still boundary or planned slots. After scaffolding, update it with the real command tree; do not present unimplemented commands as available operations.
-
-Importable Python functions are mapped in [Interface Tree](interface-tree.md). Current package boundaries are tracked in [Capability Map](capability-map.md).
+# CLI Tree
 
 ## Top-Level Commands
 
 ```text
-chatsync                  # ChatSync command-line entry
-├── --help                     # Show CLI help and registered commands
-└── --version                  # Print the current package version
+chatsync                                      # Local directory synchronization
+├── --home PATH                               # Override the state directory
+├── --version                                 # Print the package version
+├── endpoint                                  # Manage explicit directory roots
+├── sync                                      # Plan, run, verify, and inspect
+└── web                                       # HTTP API and read-only dashboard
 ```
 
-## Base Entries
+## Endpoint
 
 ```text
-chatsync --help           # Verify the command is installed and inspect the current command tree
-chatsync --version        # Verify the installed version
+chatsync endpoint
+├── add NAME PATH [--json]                    # Register an existing non-symlink directory
+├── list [--json]                             # List endpoints by name
+├── show NAME [--json]                        # Read one endpoint
+└── remove NAME [--json]                      # Remove metadata, never files
 ```
 
-`--help` and `--version` are the scaffolded verification entries. After adding business commands, follow the ChatTea CLI tree pattern: split command groups into their own sections and annotate every command line.
-
-## Business Command Slots
+## Sync
 
 ```text
-chatsync <group>          # Command group named after real package capability
-├── <command>                  # Explain what this command does
-└── <command>                  # Explain status, boundary, or checkpoint behavior
+chatsync sync
+├── plan SOURCE TARGET [--delete] [--json]    # Scan and persist a deterministic plan
+├── run SOURCE TARGET [--delete --yes] [--json] # Plan and execute atomically
+├── verify RUN_ID [--json]                    # Rescan and verify the target
+└── history [--json]                          # Read durable run history
 ```
 
-This is a structural placeholder, not a promise of future capability. Only document a command as implemented after the command, Python function, and tests exist.
+Deletion is disabled by default. A deleting run requires both `--delete` and `--yes`; otherwise the CLI exits before calling the Python service.
 
-## Status Contract
+## Web
 
-| Status | Meaning |
-| --- | --- |
-| Implemented | Command, function, and tests exist |
-| Verified | Covered by CI, local smoke, or real-service practice |
-| Planned / checkpoint | Keep only boundary notes; do not write operation tutorials before implementation |
+```text
+chatsync web serve [--host HOST] [--port PORT]
+```
 
-## Implementation Contract
+The default is `127.0.0.1:8765`. A non-loopback host without `CHATSYNC_API_KEY` is rejected. The key is loaded only from ChatEnv/process env and never from a URL argument.
 
-- Every implemented command must map back to a Python function, class, or service layer.
-- If a command writes remote state, document credentials, permissions, dry-run/checkpoint behavior, or confirmation boundaries.
-- When adding a command, update README, the interface tree, capability map, tests, and related flow pages together.
+## Interface Contract
+
+Every business command maps to a `ChatSyncService` method. Click callbacks only parse arguments, enforce the deletion gate, and format output. Automation should prefer `--json`.

@@ -1,7 +1,7 @@
 # Sync Lifecycle
 
-!!! info "Status: product contract defined; implementation pending"
-    Release `0.0.1` still contains only the base CLI. This page defines the `0.1.0` lifecycle to implement and verify without presenting planned commands as available.
+!!! success "Status: implemented and covered by tests"
+    Version `0.1.0` implements the endpoint, plan, run, verify, and history lifecycle. CLI, Python, and HTTP entry points share one service, and deletion remains explicit opt-in.
 
 ## Lifecycle at a Glance
 
@@ -66,7 +66,7 @@ persist history / failure
 - Writes use a same-directory temporary file followed by atomic replacement.
 - Successful copying never substitutes for verification.
 
-## Planned CLI Mapping
+## CLI Mapping
 
 ```text
 chatsync endpoint add|list|show|remove
@@ -76,4 +76,4 @@ chatsync sync verify
 chatsync sync history
 ```
 
-These commands become implemented entries in the [CLI Tree](cli-tree.md) only after their Python service methods, tests, and CLI callbacks exist together.
+All commands are implemented by `ChatSyncService`; the CLI only handles arguments, deletion confirmation, and output formatting.

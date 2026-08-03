@@ -1,7 +1,7 @@
 # HTTP API 与 Web
 
-!!! info "状态：接口契约已确定，服务尚未实现"
-    `0.1.0` 将提供小型 HTTP API 和只读生命周期 dashboard。当前 `0.0.1` 没有启动 Web 服务的命令。
+!!! success "状态：HTTP API 与 dashboard 已实现"
+    `0.1.0` 提供结构化 HTTP API、写路由 key 鉴权和只读生命周期 dashboard。默认只监听 loopback。
 
 ## 入口模型
 
@@ -25,7 +25,7 @@
 
 </div>
 
-## 计划中的资源
+## API 资源
 
 | 方法 | 路径 | 用途 | 写操作 |
 | --- | --- | --- | --- |
@@ -45,10 +45,10 @@
 - loopback 是默认开发/日常入口；公网暴露不属于 `0.1.0` 默认行为。
 - dashboard 首版只读，避免浏览器页面直接获得任意目录写权限。
 
-## 计划中的启动入口
+## 启动入口
 
 ```text
 chatsync web serve --host 127.0.0.1 --port 8765
 ```
 
-只有命令、应用工厂、安全测试和真实浏览器 smoke 都存在后，CLI 树才会将该入口标记为已实现。
+命令先验证 bind 安全策略，再创建 FastAPI 应用并启动 Uvicorn。dashboard 无写表单；写 API 使用 `X-ChatSync-Key`。

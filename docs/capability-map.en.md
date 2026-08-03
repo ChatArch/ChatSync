@@ -1,35 +1,40 @@
 # Capability Map
 
-Use this page to check which first-class capabilities `ChatSync` currently owns, which ones are verified, and what remains out of scope for this package.
-
-## Capability Groups
-
 <div class="grid cards" markdown>
 
-- **CLI Entry**
+- **Safe directory boundaries**
 
-    `chatsync --help` and `chatsync --version` are the default verification entry points.
+    Canonicalize endpoints at registration and reject symlink, duplicate, or nested roots. Recheck containment for every relative path.
 
-- **Python API**
+- **Deterministic planning**
 
-    Substantive behavior should live in importable Python functions, classes, or service layers rather than only in Click callbacks.
+    Sort regular files by relative POSIX path, compute SHA-256, and produce `copy/update/delete` actions plus the expected manifest.
 
-- **Config and Environment**
+- **Reliable execution and verification**
 
-    ChatEnv integration is enabled by default; stable, shared configuration belongs in `config.py`.
+    Use same-directory temporary writes, fsync, a final target check, and atomic replacement. Verify through a fresh scan.
+
+- **Reusable entry points**
+
+    One `ChatSyncService` powers Python, Click CLI, FastAPI, and the read-only dashboard.
 
 </div>
 
-## Current Boundary
+## Current Capabilities
 
 | Capability | Status | Notes |
 | --- | --- | --- |
-| CLI base entry | Implemented | The template generates a Click group, `--version`, and a base test. |
-| ChatEnv provider | Implemented | The template generates `config.py` and a `chatenv.configs` entry point. |
-| Business commands | Not implemented | Add these from the real package domain; do not fake future commands in the template. |
+| Endpoint register/read/remove | Verified | SQLite persistence; overlapping roots rejected. |
+| Manifest and plan | Verified | Sorted hashes and opt-in deletion. |
+| Runs and failure history | Verified | Stale-plan checks, partial counts, sanitized path errors. |
+| Independent verification | Verified | Persist missing, mismatched, and unexpected classifications. |
+| CLI/Python API | Verified | One service and structured JSON. |
+| HTTP API/Web | Verified | Key-protected writes, read-only dashboard, safe bind policy. |
+| ChatEnv | Verified | Process env overrides active profile; API key is sensitive. |
 
 ## Out of Scope
 
-- No plan placeholder page is generated.
-- No unimplemented capability should be written as a user operation tutorial.
-- No secret, token, cookie, or Authorization header should appear in README, docs, issues, PR comments, or CI logs.
+- Bidirectional conflict merging, file watching, and scheduling daemons.
+- Cross-host transport, S3, WebDAV, or cloud-provider plugins.
+- Delete rollback or whole-run transactional rollback.
+- Public Internet exposure by default.

@@ -1,7 +1,7 @@
 # HTTP API and Web
 
-!!! info "Status: interface contract defined; service pending"
-    Version `0.1.0` will provide a small HTTP API and a read-only lifecycle dashboard. The current `0.0.1` release has no Web-serving command.
+!!! success "Status: HTTP API and dashboard implemented"
+    Version `0.1.0` provides a structured HTTP API, key-protected write routes, and a read-only lifecycle dashboard. The server binds to loopback by default.
 
 ## Entry Model
 
@@ -25,7 +25,7 @@
 
 </div>
 
-## Planned Resources
+## API Resources
 
 | Method | Path | Purpose | Mutates state |
 | --- | --- | --- | --- |
@@ -45,10 +45,10 @@
 - Loopback is the default development and daily-use entry; public exposure is not a `0.1.0` default.
 - The first dashboard is read-only so a browser page does not gain arbitrary directory write access.
 
-## Planned Serve Entry
+## Serve Entry
 
 ```text
 chatsync web serve --host 127.0.0.1 --port 8765
 ```
 
-The CLI Tree marks this entry implemented only after the command, application factory, security tests, and browser smoke all exist.
+The command validates the bind policy before creating the FastAPI app and starting Uvicorn. The dashboard has no write form; write APIs use `X-ChatSync-Key`.

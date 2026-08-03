@@ -1,7 +1,7 @@
 # 同步周期
 
-!!! info "状态：产品契约已确定，代码尚未实现"
-    当前发布版 `0.0.1` 仍只有基础 CLI。这里定义 `0.1.0` 要实现并验证的同步周期，不把规划写成现有命令。
+!!! success "状态：已实现并通过测试"
+    `0.1.0` 已实现 endpoint、plan、run、verify 和 history 周期；CLI、Python API、HTTP API 使用同一个 service。删除仍是显式 opt-in。
 
 ## 周期总览
 
@@ -66,7 +66,7 @@
 - 写入同目录临时文件后使用原子替换，避免暴露半写文件。
 - “复制成功”不等于“验证成功”。
 
-## 规划中的 CLI 映射
+## CLI 映射
 
 ```text
 chatsync endpoint add|list|show|remove
@@ -76,4 +76,4 @@ chatsync sync verify
 chatsync sync history
 ```
 
-这些命令只有在 Python service、测试和 CLI 回调同时存在后，才会在 [CLI 树](cli-tree.md) 标记为已实现。
+这些命令都由 `ChatSyncService` 实现；CLI 只处理参数、删除确认和输出格式。

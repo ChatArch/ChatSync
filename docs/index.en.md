@@ -1,76 +1,65 @@
-# ChatSync Docs
+# ChatSync Documentation
 
-ChatSync is a ChatArch Python package. This documentation site should hold long-lived usage notes, a command map, a capability map, and Python interface entry points. After scaffolding, replace placeholders with behavior that is actually implemented, explored, or planned for this package.
+ChatSync turns local directory synchronization into a reviewable, verifiable, traceable lifecycle: register endpoints, build a deterministic plan, execute an atomic run, and verify independently. SQLite stores lifecycle state while CLI, Python, HTTP, and Web reuse the same service.
 
-Site entry: <https://arch.gh.wzhecnu.cn/ChatSync/en/>
-
-## Choose Documentation by Scenario
-
-| Scenario | Document |
-| --- | --- |
-| Install the package, run the CLI, and confirm it works | [CLI Tree](cli-tree.md) |
-| Check first-class capabilities and current boundaries | [Capability Map](capability-map.md) |
-| Call package behavior directly from Python | [Python Interface Tree](interface-tree.md) |
-| Review the complete planned lifecycle and safety boundaries | [Sync Lifecycle](lifecycle.md) |
-| Review the planned HTTP API and Web entry | [HTTP API and Web](web-api.md) |
-
-## Documentation Organization
-
-This template keeps only durable documentation entry points; it does not generate a plan placeholder:
-
-- **CLI tree**: the most direct command entry point, including the real command tree, status, and update checklist.
-- **Capability map**: first-class capabilities, boundaries, and out-of-scope areas.
-- **Interface tree**: importable Python APIs behind the CLI.
-- **Sync lifecycle**: the endpoint, plan, run, verify, and history state model.
-- **HTTP API and Web**: the loopback-first API and read-only dashboard contract.
-
-## Primary Entry Points
+## Choose an Entry Point
 
 <div class="grid cards" markdown>
 
-- **CLI Tree**
+- :material-rocket-launch: **First sync**
 
-    Start from the CLI entry point and record implemented commands, command status, and interactive conventions.
+    Start with two directories, register endpoints, execute a run, and verify it.
+
+    [Open Quick Start](quickstart.md)
+
+- :material-console: **CLI automation**
+
+    Inspect the real command tree, `--json`, and deletion confirmation boundary.
 
     [Open CLI Tree](cli-tree.md)
 
-- **Capability Map**
+- :material-sync: **Understand the lifecycle**
 
-    Review current package boundaries and avoid presenting planned work as implemented behavior.
-
-    [Open Capability Map](capability-map.md)
-
-- **Python Interface Tree**
-
-    Keep the CLI thin and put substantive behavior in importable Python APIs.
-
-    [Open Interface Tree](interface-tree.md)
-
-- **Sync Lifecycle**
-
-    Review deterministic planning, atomic writes, explicit deletion, and independent verification before implementation.
+    Learn manifest, plan, run, verify, history, and state transitions.
 
     [Open Sync Lifecycle](lifecycle.md)
 
-- **HTTP API and Web**
+- :material-language-python: **Embed in Python**
 
-    Understand structured APIs, the read-only dashboard, loopback defaults, and token boundaries.
+    Call `ChatSyncService` and typed results without shelling out.
 
-    [Open Web/API Contract](web-api.md)
+    [Open Python Interface Tree](interface-tree.md)
+
+- :material-web: **HTTP and Web**
+
+    Use structured `/api/v1` routes and the read-only lifecycle dashboard.
+
+    [Open HTTP API and Web](web-api.md)
+
+- :material-shield-check: **Review boundaries**
+
+    Check verified capabilities, safe defaults, and explicit out-of-scope areas.
+
+    [Open Capability Map](capability-map.md)
 
 </div>
 
-## Documentation Status
+## Current Status
 
-- **Implemented**: code, tests, or CLI routes exist.
-- **Verified**: covered by local smoke, CI, or real-service practice.
-- **Not implemented**: keep as boundary and planning notes only; turn into operation docs after implementation and validation.
+| Surface | Status | Entry |
+| --- | --- | --- |
+| Python service | Implemented | `ChatSyncService` |
+| CLI | Implemented | `endpoint`, `sync`, `web` |
+| HTTP API | Implemented | `/health`, `/api/v1/*` |
+| Web dashboard | Implemented | `http://127.0.0.1:8765/` |
+| Bilingual docs | Implemented | Chinese root, English `/en/` |
 
-## Local Preview
+## Core Safety Defaults
 
-```bash
-python -m pip install -e ".[docs]"
-mkdocs serve
-```
+- Endpoints must be registered explicitly and may not overlap.
+- Symlinks and path escape fail closed.
+- Deletion is off by default and the CLI requires `--delete --yes`.
+- Writes use a temporary file, fsync, a final target check, and atomic replacement.
+- Web defaults to loopback; non-loopback serving requires a sensitive API key.
 
-The Chinese home page is available at <https://arch.gh.wzhecnu.cn/ChatSync/>. Topic pages without English translations fall back to the default Chinese content through the i18n plugin.
+Chinese entry: <https://arch.gh.wzhecnu.cn/ChatSync/>.
