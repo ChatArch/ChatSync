@@ -10,6 +10,7 @@ from typing import Any, Mapping
 import click
 
 from chatsync import __version__
+from chatsync.models import ChatSyncError
 
 
 def _json_value(value: Any) -> Any:
@@ -51,7 +52,17 @@ def _service(ctx: click.Context) -> Any:
     return service
 
 
-@click.group()
+class ChatSyncGroup(click.Group):
+    """Render safe domain errors through Click's normal error surface."""
+
+    def invoke(self, ctx: click.Context) -> Any:
+        try:
+            return super().invoke(ctx)
+        except ChatSyncError as exc:
+            raise click.ClickException(str(exc)) from exc
+
+
+@click.group(cls=ChatSyncGroup)
 @click.version_option(__version__, prog_name="chatsync")
 @click.option(
     "--home",

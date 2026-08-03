@@ -3,6 +3,7 @@ import json
 from click.testing import CliRunner
 
 from chatsync.cli import main
+from chatsync.models import ConflictError
 
 
 class FakeService:
@@ -100,6 +101,22 @@ def test_delete_run_requires_yes_before_service_call():
     assert accepted.exit_code == 0
     assert json.loads(accepted.output)["status"] == "completed"
     assert ("run", "source", "target", True) in service.calls
+
+
+def test_domain_errors_are_rendered_without_traceback(tmp_path):
+    class FailingService(FakeService):
+        def add_endpoint(self, name, path):
+            raise ConflictError("endpoint root overlaps an existing endpoint")
+
+    root = tmp_path / "root"
+    root.mkdir()
+    result = invoke(
+        ["endpoint", "add", "duplicate", str(root)], service=FailingService()
+    )
+
+    assert result.exit_code != 0
+    assert "Error: endpoint root overlaps an existing endpoint" in result.output
+    assert "Traceback" not in result.output
 
 
 def test_verify_and_history_map_to_service():
