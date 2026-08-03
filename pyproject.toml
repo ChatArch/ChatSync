@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ChatSync"
 dynamic = ["version"]
-description = "ChatArch synchronization tooling package."
+description = "Local-first directory sync with deterministic plans, verification, CLI, API, and Web."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
@@ -17,7 +17,7 @@ dependencies = [
     "uvicorn>=0.30,<1.0",
 ]
 authors = [{name = "ChatArch", email = "rex@chatarch.org"}]
-keywords = ["chatsync", "chatarch", "cli"]
+keywords = ["chatsync", "chatarch", "sync", "cli", "fastapi"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",

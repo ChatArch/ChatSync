@@ -1,6 +1,11 @@
 "Typed environment configuration for ChatSync."
 
-from chatenv import BaseEnvConfig, EnvField
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+from chatenv import BaseEnvConfig, EnvField, EnvStore, get_paths
 
 
 class ChatsyncConfig(BaseEnvConfig):
@@ -41,4 +46,25 @@ class ChatsyncConfig(BaseEnvConfig):
     )
 
 
-__all__ = ["ChatsyncConfig"]
+def load_config(home: str | Path | None = None) -> type[ChatsyncConfig]:
+    """Load active ChatEnv values with process environment overrides."""
+
+    paths = get_paths(home)
+    store = EnvStore(paths.envs_dir)
+    try:
+        profile_values = store.load_active(ChatsyncConfig)
+    except FileNotFoundError:
+        profile_values = {}
+    process_values = {
+        field.env_key: os.environ[field.env_key]
+        for field in ChatsyncConfig.get_fields().values()
+        if field.env_key in os.environ
+    }
+    ChatsyncConfig.load_from_sources(
+        env_values=profile_values,
+        override_values=process_values,
+    )
+    return ChatsyncConfig
+
+
+__all__ = ["ChatsyncConfig", "load_config"]

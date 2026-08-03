@@ -1,5 +1,15 @@
-"""ChatSync package."""
+"""ChatSync public Python API."""
 
-__all__ = ["__version__"]
+from .models import Endpoint, SyncPlan, SyncRun, VerificationReport
+from .service import ChatSyncService
 
-__version__ = "0.0.1"
+__all__ = [
+    "ChatSyncService",
+    "Endpoint",
+    "SyncPlan",
+    "SyncRun",
+    "VerificationReport",
+    "__version__",
+]
+
+__version__ = "0.1.0"

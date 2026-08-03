@@ -47,6 +47,7 @@ def _service(ctx: click.Context) -> Any:
 
         service = ChatSyncService(home=ctx.obj.get("home"))
         ctx.obj["service"] = service
+        ctx.call_on_close(service.close)
     return service
 
 
@@ -184,13 +185,13 @@ def web() -> None:
 def web_serve(ctx: click.Context, host: str | None, port: int | None) -> None:
     """Start the ChatSync Web application."""
 
-    from chatsync.config import ChatsyncConfig
+    from chatsync.config import load_config
     from chatsync.web import serve_web
 
-    ChatsyncConfig.load_from_sources()
-    bind_host = host or str(ChatsyncConfig.CHATSYNC_WEB_HOST.value)
-    bind_port = port or int(ChatsyncConfig.CHATSYNC_WEB_PORT.value)
-    api_key_value = ChatsyncConfig.CHATSYNC_API_KEY.value
+    config = load_config()
+    bind_host = host or str(config.CHATSYNC_WEB_HOST.value)
+    bind_port = port or int(config.CHATSYNC_WEB_PORT.value)
+    api_key_value = config.CHATSYNC_API_KEY.value
     api_key = None if api_key_value in (None, "") else str(api_key_value)
     serve_web(
         service=_service(ctx),
