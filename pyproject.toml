@@ -9,7 +9,13 @@ description = "ChatArch synchronization tooling package."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
-dependencies = ["click>=8.0", "chatstyle>=0.1.0,<0.2.0", "chatenv>=0.2.0,<0.3.0"]
+dependencies = [
+    "click>=8.0",
+    "chatstyle>=0.1.0,<0.2.0",
+    "chatenv>=0.2.0,<0.3.0",
+    "fastapi>=0.115,<1.0",
+    "uvicorn>=0.30,<1.0",
+]
 authors = [{name = "ChatArch", email = "rex@chatarch.org"}]
 keywords = ["chatsync", "chatarch", "cli"]
 classifiers = [
@@ -29,7 +35,7 @@ chatsync = "chatsync.cli:main"
 chatsync = "chatsync.config"
 
 [project.optional-dependencies]
-dev = ["build", "pytest", "twine"]
+dev = ["build", "httpx>=0.27,<1.0", "pytest", "twine"]
 docs = ["mkdocs>=1.6,<2.0", "mkdocs-material>=9.5,<9.7", "mkdocs-static-i18n>=1.2,<2.0", "mike>=2.0,<3.0"]
 
 [tool.setuptools.dynamic]
