@@ -9,6 +9,7 @@ def test_dashboard_renders_read_only_empty_state():
     assert "No sync runs yet" in page
     assert "prefers-reduced-motion" in page
     assert 'name="viewport"' in page
+    assert 'rel="icon"' in page
     assert "<form" not in page.lower()
 
 

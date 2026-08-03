@@ -78,6 +78,7 @@ def render_dashboard(
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23d8552f'/%3E%3Cpath d='M18 22h28M18 32h20M18 42h28' stroke='%23fffdf5' stroke-width='6'/%3E%3C/svg%3E">
   <title>ChatSync · Sync Console</title>
   <style>
     :root {{ --paper:#f4f0e6; --ink:#18211c; --rust:#d8552f; --moss:#55705a; --line:#c8c1af; --card:#fffdf5; }}
