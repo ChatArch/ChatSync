@@ -39,6 +39,9 @@ plugins:
             CLI 树: CLI Tree
             能力地图: Capability Map
             Python 接口树: Python Interface Tree
+            工作流与 Web: Workflow and Web
+            同步周期: Sync Lifecycle
+            HTTP API 与 Web: HTTP API and Web
 markdown_extensions:
   - admonition
   - attr_list
@@ -63,3 +66,6 @@ nav:
       - CLI 树: cli-tree.md
       - 能力地图: capability-map.md
       - Python 接口树: interface-tree.md
+  - 工作流与 Web:
+      - 同步周期: lifecycle.md
+      - HTTP API 与 Web: web-api.md

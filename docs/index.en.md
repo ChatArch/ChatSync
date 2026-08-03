@@ -11,6 +11,8 @@ Site entry: <https://arch.gh.wzhecnu.cn/ChatSync/en/>
 | Install the package, run the CLI, and confirm it works | [CLI Tree](cli-tree.md) |
 | Check first-class capabilities and current boundaries | [Capability Map](capability-map.md) |
 | Call package behavior directly from Python | [Python Interface Tree](interface-tree.md) |
+| Review the complete planned lifecycle and safety boundaries | [Sync Lifecycle](lifecycle.md) |
+| Review the planned HTTP API and Web entry | [HTTP API and Web](web-api.md) |
 
 ## Documentation Organization
 
@@ -19,6 +21,8 @@ This template keeps only durable documentation entry points; it does not generat
 - **CLI tree**: the most direct command entry point, including the real command tree, status, and update checklist.
 - **Capability map**: first-class capabilities, boundaries, and out-of-scope areas.
 - **Interface tree**: importable Python APIs behind the CLI.
+- **Sync lifecycle**: the endpoint, plan, run, verify, and history state model.
+- **HTTP API and Web**: the loopback-first API and read-only dashboard contract.
 
 ## Primary Entry Points
 
@@ -41,6 +45,18 @@ This template keeps only durable documentation entry points; it does not generat
     Keep the CLI thin and put substantive behavior in importable Python APIs.
 
     [Open Interface Tree](interface-tree.md)
+
+- **Sync Lifecycle**
+
+    Review deterministic planning, atomic writes, explicit deletion, and independent verification before implementation.
+
+    [Open Sync Lifecycle](lifecycle.md)
+
+- **HTTP API and Web**
+
+    Understand structured APIs, the read-only dashboard, loopback defaults, and token boundaries.
+
+    [Open Web/API Contract](web-api.md)
 
 </div>
 

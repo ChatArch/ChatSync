@@ -11,6 +11,8 @@ ChatSync 是 ChatArch 系列 Python 包。这个文档站提供长期维护的�
 | 第一次安装、运行命令行、确认包可用 | [CLI 树](cli-tree.md) |
 | 校对当前包有哪些一等能力和边界 | [能力地图](capability-map.md) |
 | 从 Python 代码调用包能力 | [Python 接口树](interface-tree.md) |
+| 理解计划中的完整同步周期与安全边界 | [同步周期](lifecycle.md) |
+| 评审计划中的 HTTP API 和 Web 入口 | [HTTP API 与 Web](web-api.md) |
 
 ## 文档栏目组织
 
@@ -19,6 +21,8 @@ ChatSync 是 ChatArch 系列 Python 包。这个文档站提供长期维护的�
 - **CLI 树**：最直观的命令展示入口，包含真实命令树、状态和更新清单。
 - **能力地图**：当前一等能力、边界和不负责的范围。
 - **接口树**：命令行背后的可 import Python 接口。
+- **同步周期**：endpoint、plan、run、verify 和 history 的完整状态模型。
+- **HTTP API 与 Web**：loopback-first 的 API 与只读 dashboard 契约。
 
 ## 核心入口
 
@@ -41,6 +45,18 @@ ChatSync 是 ChatArch 系列 Python 包。这个文档站提供长期维护的�
     保持命令行是薄入口，实质能力放在可 import 的 Python 接口中。
 
     [查看接口树](interface-tree.md)
+
+- **同步周期**
+
+    在实现前先评审确定性计划、原子写入、显式删除和独立验证边界。
+
+    [查看同步周期](lifecycle.md)
+
+- **HTTP API 与 Web**
+
+    了解结构化 API、只读 dashboard、loopback 默认值和 token 边界。
+
+    [查看 Web/API 契约](web-api.md)
 
 </div>
 
