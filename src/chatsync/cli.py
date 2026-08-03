@@ -75,6 +75,12 @@ def main(ctx: click.Context, home: Path | None) -> None:
     """Plan, run, verify, and inspect safe directory synchronization."""
 
     ctx.ensure_object(dict)
+    if home is None and "service" not in ctx.obj:
+        from chatsync.config import load_config
+
+        configured_home = load_config().CHATSYNC_HOME.value
+        if configured_home not in (None, ""):
+            home = Path(str(configured_home)).expanduser()
     if home is not None:
         ctx.obj["home"] = home
 

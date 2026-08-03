@@ -65,6 +65,34 @@ def test_help_lists_real_command_groups():
     assert "web" in result.output
 
 
+def test_cli_uses_active_profile_home_when_option_is_missing(tmp_path, monkeypatch):
+    import chatsync.config as config_module
+
+    profile_home = tmp_path / "profile-state"
+    fallback_home = tmp_path / "fallback-home"
+    endpoint_root = tmp_path / "endpoint"
+    fallback_home.mkdir()
+    endpoint_root.mkdir()
+
+    class Field:
+        value = str(profile_home)
+
+    class Config:
+        CHATSYNC_HOME = Field()
+
+    monkeypatch.setenv("HOME", str(fallback_home))
+    monkeypatch.delenv("CHATSYNC_HOME", raising=False)
+    monkeypatch.setattr(config_module, "load_config", lambda: Config)
+
+    result = CliRunner().invoke(
+        main,
+        ["endpoint", "add", "source", str(endpoint_root), "--json"],
+    )
+
+    assert result.exit_code == 0, result.output
+    assert (profile_home / "state.sqlite3").is_file()
+
+
 def test_endpoint_and_plan_json_are_structured(tmp_path):
     service = FakeService()
     root = tmp_path / "source"
