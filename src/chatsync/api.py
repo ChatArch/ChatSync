@@ -6,11 +6,19 @@ from dataclasses import asdict, is_dataclass
 from secrets import compare_digest
 from typing import Any, Mapping
 
-from fastapi import Depends, FastAPI, Header, HTTPException, status
-from fastapi.responses import HTMLResponse
+from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel
 
 from chatsync import __version__
+from chatsync.models import (
+    ChatSyncError,
+    ConflictError,
+    ExecutionError,
+    NotFoundError,
+    StateError,
+    ValidationError,
+)
 from chatsync.web import render_dashboard
 
 
@@ -37,10 +45,47 @@ def _json_value(value: Any) -> Any:
     return value
 
 
+def _run_value(service: Any, value: Any) -> dict[str, Any]:
+    data = dict(_json_value(value))
+    counts = data.get("counts")
+    if isinstance(counts, Mapping):
+        data["action_count"] = sum(int(item) for item in counts.values())
+    data.setdefault("action_count", 0)
+    plan_id = data.get("plan_id")
+    if plan_id and (not data.get("source") or not data.get("target")):
+        plan = _json_value(service.get_plan(str(plan_id)))
+        if isinstance(plan, Mapping):
+            data.setdefault("source", plan.get("source_endpoint"))
+            data.setdefault("target", plan.get("target_endpoint"))
+    return data
+
+
+def _run_values(service: Any) -> list[dict[str, Any]]:
+    return [_run_value(service, item) for item in service.history()]
+
+
 def create_app(*, service: Any, api_key: str | None = None) -> FastAPI:
     """Create an API bound to one injected ChatSync service."""
 
     app = FastAPI(title="ChatSync", version=__version__)
+
+    @app.exception_handler(ChatSyncError)
+    async def handle_domain_error(
+        request: Request, exc: ChatSyncError
+    ) -> JSONResponse:
+        del request
+        if isinstance(exc, NotFoundError):
+            status_code = status.HTTP_404_NOT_FOUND
+        elif isinstance(exc, (ConflictError, StateError, ExecutionError)):
+            status_code = status.HTTP_409_CONFLICT
+        elif isinstance(exc, ValidationError):
+            status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+        else:
+            status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+        return JSONResponse(
+            status_code=status_code,
+            content={"error": exc.__class__.__name__, "detail": str(exc)},
+        )
 
     def require_write_key(
         x_chat_sync_key: str | None = Header(default=None, alias="X-ChatSync-Key"),
@@ -81,7 +126,7 @@ def create_app(*, service: Any, api_key: str | None = None) -> FastAPI:
 
     @app.get("/api/v1/runs")
     def list_runs() -> Any:
-        return _json_value(service.history())
+        return _run_values(service)
 
     @app.post(
         "/api/v1/runs",
@@ -89,8 +134,9 @@ def create_app(*, service: Any, api_key: str | None = None) -> FastAPI:
         dependencies=[Depends(require_write_key)],
     )
     def run_sync(request: SyncRequest) -> Any:
-        return _json_value(
-            service.run(request.source, request.target, delete=request.delete)
+        return _run_value(
+            service,
+            service.run(request.source, request.target, delete=request.delete),
         )
 
     @app.post(
@@ -103,7 +149,7 @@ def create_app(*, service: Any, api_key: str | None = None) -> FastAPI:
     @app.get("/", response_class=HTMLResponse)
     def dashboard() -> str:
         endpoints = _json_value(service.list_endpoints())
-        runs = _json_value(service.history())
+        runs = _run_values(service)
         return render_dashboard(endpoints=endpoints, runs=runs, version=__version__)
 
     return app
