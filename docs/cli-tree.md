@@ -1,46 +1,22 @@
-# CLI 能力地图
+# CLI 树
 
-这篇文档是 `ChatSync` CLI 的简明能力地图，用来校对哪些命令已经是一等入口、哪些仍然只是边界或规划。生成后请按真实命令树更新；不要把未实现命令写成已可用操作。
-
-可导入 Python 函数映射见 [接口树](interface-tree.md)。当前包能力边界见 [能力地图](capability-map.md)。
-
-## 顶层命令
+`chatsync --tree` 从真实 Click 注册命令面生成，用来在本地 gate、CI 和发布 readback 中锁定公开接口。
 
 ```text
-chatsync                  # ChatSync 命令行入口
-├── --help                     # 显示 CLI 帮助和已注册命令
-└── --version                  # 输出当前包版本
+chatsync  # ChatArch synchronization tooling CLI.
+├── --version  # Print the current package version.
+├── --tree  # Print the registered CLI tree.
+└── --help  # Show CLI help and registered options.
 ```
 
 ## 基础入口
 
 ```text
-chatsync --help           # 验证命令已安装，并查看当前命令树
-chatsync --version        # 验证当前安装版本
+chatsync --help     # 显示 CLI 帮助和已注册选项
+chatsync --version  # 验证当前安装版本
+chatsync --tree     # 输出当前真实 CLI 树
 ```
 
-`--help` 和 `--version` 是模板默认可验证入口。新增业务命令后，应像 ChatTea 的 CLI 树一样，把命令组单独展开，并给每个命令写一行注释。
+## 当前边界
 
-## 业务命令槽位
-
-```text
-chatsync <group>          # 按当前包真实能力命名的命令组
-├── <command>                  # 说明这个命令做什么
-└── <command>                  # 说明状态、边界或 checkpoint
-```
-
-这里是占位槽位，不是未来能力承诺。只有当命令、Python 函数和测试都存在时，才把它写成已实现入口。
-
-## 状态约定
-
-| 状态 | 含义 |
-| --- | --- |
-| 已实现 | 命令、函数和测试已经存在 |
-| 已验证 | 已通过 CI、本地 smoke 或真实服务实践 |
-| 规划 / checkpoint | 只保留边界说明；实现前不要写操作教程 |
-
-## 实现合约
-
-- 每个已实现命令都要能追到 Python 函数、类或 service 层。
-- 如果命令会写远端状态，文档必须说明凭据、权限、dry-run/checkpoint 或确认边界。
-- 新增命令时，同步更新 README、接口树、能力地图、测试和相关 Flow 页面。
+ChatSync 当前只有 root-level 验证入口和 ChatEnv 配置提供者，没有已实现的业务子命令。新增命令时必须先补可 import 的 Python API、测试，再用真实 `chatsync --tree` 输出同步 README 和文档。
