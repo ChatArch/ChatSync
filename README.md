@@ -33,16 +33,31 @@ ChatArch synchronization tooling package.
 ## 快速开始
 
 ```bash
-pip install -e ".[dev]"
+pip install -e ".[dev,docs]"
 chatsync --help
 chatsync --version
+chatsync --tree
+chatsync --tree-brief
 python -m pytest -q
+mkdocs build --strict
 python -m build
+```
+
+## CLI 树
+
+ChatSync 使用共享的 `chatstyle.add_tree_option()` 从真实注册的 Click command surface 生成完整和简洁命令树。当前 CLI 是 root-only，因此两个视图的节点相同。
+
+```text
+chatsync
+├── --help  # Show this message and exit.
+├── --version  # Show the version and exit.
+├── --tree  # Print the registered CLI tree and exit.
+└── --tree-brief  # Print the registered CLI tree without parameter signatures and exit.
 ```
 
 ## 命令行规范
 
-这个模板默认依赖 `chatstyle>=0.1.0,<0.2.0` 和 `chatenv>=0.2.0,<0.3.0`，新增命令应优先使用：
+ChatSync 固定使用 `chatstyle>=0.2.0,<0.3.0` 提供 `--tree` / `--tree-brief`，并使用 `chatenv>=0.2.10,<0.3.0`、typed provider registration 和 ChatEnv 管理的 profile/storage 路径。新的同步能力应优先提供可复用 Python API，再接入 CLI、文档和测试。
 
 - `CommandSchema` / `CommandField` 描述输入。
 - `add_interactive_option()` 提供统一 `-i/-I`。

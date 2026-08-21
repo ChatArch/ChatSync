@@ -1,6 +1,6 @@
 # ChatSync Docs
 
-ChatSync is a ChatArch Python package. This documentation site should hold long-lived usage notes, a command map, a capability map, and Python interface entry points. After scaffolding, replace placeholders with behavior that is actually implemented, explored, or planned for this package.
+ChatSync is the ChatArch Python CLI package shell for synchronization tooling. The public CLI currently exposes package metadata and the real command tree only; future synchronization capabilities should start with reusable Python APIs before extending CLI commands, docs, and tests.
 
 Site entry: <https://arch.gh.wzhecnu.cn/ChatSync/en/>
 
@@ -26,7 +26,7 @@ This template keeps only durable documentation entry points; it does not generat
 
 - **CLI Tree**
 
-    Start from the CLI entry point and record implemented commands, command status, and interactive conventions.
+    Start with `chatsync --tree` / `chatsync --tree-brief` and record implemented commands, command status, and interactive conventions.
 
     [Open CLI Tree](cli-tree.md)
 
@@ -43,6 +43,15 @@ This template keeps only durable documentation entry points; it does not generat
     [Open Interface Tree](interface-tree.md)
 
 </div>
+
+## Quick Start
+
+```bash
+pip install ChatSync
+chatsync --version
+chatsync --tree
+chatsync --tree-brief
+```
 
 ## Documentation Status
 

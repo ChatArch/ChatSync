@@ -4,7 +4,7 @@ from chatenv import BaseEnvConfig, EnvField
 
 
 class ChatsyncConfig(BaseEnvConfig):
-    "ChatSync ChatEnv configuration."
+    """ChatSync configuration stored in ChatEnv's typed profile paths."""
 
     _title = "ChatSync Configuration"
     _aliases = ["chatsync"]
