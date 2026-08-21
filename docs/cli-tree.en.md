@@ -1,22 +1,37 @@
 # CLI Tree
 
-`chatsync --tree` is generated from the real Click command registry so local gates, CI, and release readback lock the public interface.
+`ChatSync` is currently a root-only CLI and uses the shared `chatstyle.add_tree_option()` runtime to render its real registered Click command surface:
+
+- `chatsync --tree` includes parameter signatures for interface review.
+- `chatsync --tree-brief` preserves the same nodes and descriptions while omitting signatures.
+
+There are no business-command parameters yet, so the full and brief views are identical. This page must not invent future commands.
+
+## Full command tree
 
 ```text
-chatsync  # ChatArch synchronization tooling CLI.
-├── --version  # Print the current package version.
-├── --tree  # Print the registered CLI tree.
-└── --help  # Show CLI help and registered options.
+chatsync
+├── --help  # Show this message and exit.
+├── --version  # Show the version and exit.
+├── --tree  # Print the registered CLI tree and exit.
+└── --tree-brief  # Print the registered CLI tree without parameter signatures and exit.
 ```
 
-## Base Entries
+## Brief command tree
 
 ```text
-chatsync --help     # Show CLI help and registered options
-chatsync --version  # Verify the installed version
-chatsync --tree     # Print the live CLI tree
+chatsync
+├── --help  # Show this message and exit.
+├── --version  # Show the version and exit.
+├── --tree  # Print the registered CLI tree and exit.
+└── --tree-brief  # Print the registered CLI tree without parameter signatures and exit.
 ```
 
-## Current Boundary
+## Status Contract
 
-ChatSync currently exposes only root-level verification entries and a ChatEnv configuration provider. It has no implemented business subcommands yet. New commands must add importable Python APIs and tests first, then synchronize README and docs from the live `chatsync --tree` output.
+- `chatsync --help` must expose `--tree` and `--tree-brief`.
+- `chatsync --tree` must exit 0 and show the registered surface with signatures.
+- `chatsync --tree-brief` must exit 0 and show the same surface without signatures.
+- `chatsync hello` must fail; `hello` is not a business command.
+- The current entrypoint does not synchronize directories, write remote state, or print `CHATSYNC_API_KEY`.
+- Future synchronization capabilities must add reusable Python APIs first, then CLI commands, and then update both trees.

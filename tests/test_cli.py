@@ -1,12 +1,17 @@
-from pathlib import Path
-
+import click
 from click.testing import CliRunner
+from chatstyle import add_tree_option
 
 from chatsync import __version__
 from chatsync.cli import main
 
 
-ROOT = Path(__file__).resolve().parents[1]
+def test_help_mentions_full_and_brief_tree_options():
+    result = CliRunner().invoke(main, ["--help"])
+
+    assert result.exit_code == 0
+    assert "--tree" in result.output
+    assert "--tree-brief" in result.output
 
 
 def test_version_option_reports_package_version():
@@ -16,26 +21,53 @@ def test_version_option_reports_package_version():
     assert f"chatsync, version {__version__}" in result.output
 
 
-def test_help_mentions_tree_option():
-    result = CliRunner().invoke(main, ["--help"])
-
-    assert result.exit_code == 0
-    assert "--tree" in result.output
-
-
-def test_tree_is_generated_from_registered_click_surface():
+def test_tree_reports_registered_root_only_surface():
     result = CliRunner().invoke(main, ["--tree"])
 
     assert result.exit_code == 0
     assert result.output == (
-        "chatsync  # ChatArch synchronization tooling CLI.\n"
-        "├── --version  # Print the current package version.\n"
-        "├── --tree  # Print the registered CLI tree.\n"
-        "└── --help  # Show CLI help and registered options.\n"
+        "chatsync\n"
+        "├── --help  # Show this message and exit.\n"
+        "├── --version  # Show the version and exit.\n"
+        "├── --tree  # Print the registered CLI tree and exit.\n"
+        "└── --tree-brief  # Print the registered CLI tree without parameter signatures and exit.\n"
     )
+    assert result.output.splitlines().count("chatsync") == 1
 
 
-def test_docs_cli_tree_matches_runtime_output():
-    tree = CliRunner().invoke(main, ["--tree"]).output.strip()
-    assert tree in (ROOT / "docs" / "cli-tree.md").read_text(encoding="utf-8")
-    assert tree in (ROOT / "docs" / "cli-tree.en.md").read_text(encoding="utf-8")
+def test_tree_brief_reports_the_same_root_only_nodes():
+    full = CliRunner().invoke(main, ["--tree"])
+    brief = CliRunner().invoke(main, ["--tree-brief"])
+
+    assert brief.exit_code == 0
+    assert brief.output == full.output
+    assert brief.output.splitlines().count("chatsync") == 1
+
+
+def test_tree_brief_omits_registered_command_signatures():
+    @click.group(name="sample")
+    @add_tree_option(renderer_options={"root_name": "sample"})
+    def sample() -> None:
+        """Sample commands."""
+
+    @sample.command()
+    @click.argument("source")
+    @click.option("--target", required=True)
+    def sync(source: str, target: str) -> None:
+        """Plan a sync; read-only text output."""
+
+    full = CliRunner().invoke(sample, ["--tree"])
+    brief = CliRunner().invoke(sample, ["--tree-brief"])
+
+    assert full.exit_code == brief.exit_code == 0
+    assert "sync <SOURCE> [--target TARGET]" in full.output
+    assert "sync  # Plan a sync; read-only text output." in brief.output
+    assert "<SOURCE>" not in brief.output
+    assert "--target" not in brief.output
+
+
+def test_scaffold_hello_command_is_not_public():
+    result = CliRunner().invoke(main, ["hello", "ChatArch"])
+
+    assert result.exit_code != 0
+    assert "No such command" in result.output

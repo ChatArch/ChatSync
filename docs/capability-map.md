@@ -8,7 +8,7 @@
 
 - **命令行入口**
 
-    `chatsync --help` 和 `chatsync --version` 是默认可验证入口。
+    `chatsync --help`、`--version`、`--tree` 和 `--tree-brief` 是默认可验证入口。
 
 - **Python 接口**
 
@@ -24,9 +24,9 @@
 
 | 能力 | 状态 | 说明 |
 | --- | --- | --- |
-| 命令行基础入口 | 已实现 | 模板生成 Click group、`--version` 和基础测试。 |
-| ChatEnv 配置提供者 | 已实现 | 默认生成 `config.py` 和 `chatenv.configs` 入口点。 |
-| 业务命令 | 未实现 | 按当前包真实需求补充，不能在模板里伪造未来命令。 |
+| 命令行基础入口 | 已实现 | 显式命名的 Click root 提供 `--version` 和 ChatStyle 完整/简洁命令树。 |
+| ChatEnv 配置提供者 | 已实现 | `config.py` 通过 `chatenv.configs` 注册 typed sensitive schema，并使用 ChatEnv profile/storage 路径。 |
+| 业务命令 | 未实现 | 按当前包真实需求补充，不能伪造未来命令。 |
 
 ## 不在当前范围
 

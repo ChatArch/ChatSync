@@ -33,16 +33,31 @@ Choose documentation by scenario:
 ## Quick Start
 
 ```bash
-pip install -e ".[dev]"
+pip install -e ".[dev,docs]"
 chatsync --help
 chatsync --version
+chatsync --tree
+chatsync --tree-brief
 python -m pytest -q
+mkdocs build --strict
 python -m build
+```
+
+## CLI Tree
+
+ChatSync uses the shared `chatstyle.add_tree_option()` runtime to render full and brief trees from the registered Click command surface. The current CLI is root-only, so both views contain the same nodes.
+
+```text
+chatsync
+├── --help  # Show this message and exit.
+├── --version  # Show the version and exit.
+├── --tree  # Print the registered CLI tree and exit.
+└── --tree-brief  # Print the registered CLI tree without parameter signatures and exit.
 ```
 
 ## CLI Contract
 
-This template depends on `chatstyle>=0.1.0,<0.2.0` and `chatenv>=0.2.0,<0.3.0`. New commands should prefer:
+ChatSync uses `chatstyle>=0.2.0,<0.3.0` for `--tree` / `--tree-brief`, plus `chatenv>=0.2.10,<0.3.0`, typed provider registration, and ChatEnv-managed profile/storage paths. New synchronization capabilities should expose reusable Python APIs before CLI wiring, docs, and tests.
 
 - `CommandSchema` / `CommandField` for inputs.
 - `add_interactive_option()` for the shared `-i/-I` switch.

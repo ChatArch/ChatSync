@@ -1,6 +1,6 @@
 # ChatSync 文档
 
-ChatSync 是 ChatArch 系列 Python 包。这个文档站提供长期维护的使用说明、CLI 树、能力地图和 Python 接口入口。生成模板后，请把占位说明替换为当前包已经实现、探索过或计划中的真实内容。
+ChatSync 是 ChatArch 同步工具方向的 Python CLI 包壳。当前公开 CLI 只提供包信息与真实命令树；后续新增同步能力时，应先落到可复用 Python API，再扩展 CLI、文档和测试。
 
 站点入口：<https://arch.gh.wzhecnu.cn/ChatSync/>
 
@@ -26,7 +26,7 @@ ChatSync 是 ChatArch 系列 Python 包。这个文档站提供长期维护的�
 
 - **CLI 树**
 
-    从命令行入口开始，记录已实现命令、命令状态和交互约定。
+    从 `chatsync --tree` / `chatsync --tree-brief` 开始，记录已实现命令、命令状态和交互约定。
 
     [查看 CLI 树](cli-tree.md)
 
@@ -43,6 +43,15 @@ ChatSync 是 ChatArch 系列 Python 包。这个文档站提供长期维护的�
     [查看接口树](interface-tree.md)
 
 </div>
+
+## 快速开始
+
+```bash
+pip install ChatSync
+chatsync --version
+chatsync --tree
+chatsync --tree-brief
+```
 
 ## 文档状态约定
 

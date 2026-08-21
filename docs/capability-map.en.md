@@ -8,7 +8,7 @@ Use this page to check which first-class capabilities `ChatSync` currently owns,
 
 - **CLI Entry**
 
-    `chatsync --help` and `chatsync --version` are the default verification entry points.
+    `chatsync --help`, `--version`, `--tree`, and `--tree-brief` are the default verification entry points.
 
 - **Python API**
 
@@ -24,9 +24,9 @@ Use this page to check which first-class capabilities `ChatSync` currently owns,
 
 | Capability | Status | Notes |
 | --- | --- | --- |
-| CLI base entry | Implemented | The template generates a Click group, `--version`, and a base test. |
-| ChatEnv provider | Implemented | The template generates `config.py` and a `chatenv.configs` entry point. |
-| Business commands | Not implemented | Add these from the real package domain; do not fake future commands in the template. |
+| CLI base entry | Implemented | The explicitly named Click root provides `--version` and ChatStyle full/brief command trees. |
+| ChatEnv provider | Implemented | `config.py` registers a typed sensitive schema through `chatenv.configs` and uses ChatEnv profile/storage paths. |
+| Business commands | Not implemented | Add these from the real package domain; do not fake future commands. |
 
 ## Out of Scope
 
